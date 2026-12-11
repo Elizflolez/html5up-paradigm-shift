@@ -1,0 +1,195 @@
+---
+title: "OSF et la science ouverte : un outil adopté par toutes les disciplines?"
+subtitle: "Projet de session : POL-6078, Outils numériques en sciences sociales"
+author: "Elizabeth Florez"
+date: "11 décembre 2026"
+lang: fr
+output:
+  html_document:
+    theme: flatly
+    toc: true
+    toc_float: true
+    toc_depth: 2
+    code_folding: hide
+    number_sections: false
+    df_print: kable
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE,
+                      fig.width = 9, fig.height = 5.5, fig.align = "center")
+# Graphiques et indicateurs : voir code/visualisation.R
+source("code/visualisation.R", encoding = "UTF-8")
+fmt <- function(x) format(round(x), big.mark = " ")
+pct <- function(x) paste0(round(100 * x), " %")
+```
+
+```{css, echo=FALSE}
+h1.title { color: #1F4E79; font-weight: 700; }
+h2 { color: #1F4E79; border-bottom: 2px solid #1F4E79; padding-bottom: 4px; margin-top: 2em; }
+.outil { background: #EEF3F8; border-left: 5px solid #1F4E79;
+         padding: 12px 16px; margin: 1em 0; border-radius: 4px; }
+.etape { display: inline-block; background: #1F4E79; color: white;
+         padding: 2px 10px; border-radius: 12px; font-size: 0.8em;
+         margin-bottom: 6px; }
+```
+
+<p class="etape">Introduction</p>
+
+Dans ma capsule d'analyse critique, j'ai présenté l'**Open Science Framework (OSF)**, une plateforme gratuite et libre du Center for Open Science qui permet de gérer, préinscrire et partager des projets de recherche. Ce projet de session prolonge cette analyse : plutôt que de juger OSF seulement à partir de ses fonctionnalités, je regarde **comment la communauté scientifique l'utilise réellement**, en utilisant OSF lui-même comme source de données.
+
+Le projet suit les étapes du cycle de recherche hypothético-déductif : question et hypothèse, collecte de données, analyse et visualisation, puis discussion.
+
+# 1. Question de recherche et hypothèse
+
+<p class="etape">Étape 1</p>
+
+## Question de recherche
+
+> **Dans quelle mesure OSF est-il adopté comme outil de science ouverte, et cette adoption est-elle uniforme entre les disciplines?**
+
+## Brève revue de la littérature
+
+La science ouverte désigne un ensemble de pratiques visant à rendre la recherche plus transparente, accessible et reproductible : partage des données et du code, préinscription des hypothèses, diffusion des prépublications en libre accès. L'UNESCO (2021) en a fait l'objet d'une recommandation internationale, signe que l'enjeu dépasse aujourd'hui le seul milieu universitaire.
+
+Le mouvement a pris de l'ampleur après la « crise de la réplication » en psychologie. Dans un vaste projet coordonné sur OSF, l'Open Science Collaboration (2015) a tenté de reproduire 100 études publiées dans des revues de psychologie reconnues : seulement 36 % des réplications ont donné un résultat significatif, ce qui a poussé la discipline à revoir ses pratiques. Comme je l'expliquais dans ma capsule, c'est en réaction à cette crise que le Center for Open Science a été fondé en 2013 par Brian Nosek et Jeffrey Spies. La même année, Nosek et ses collègues (2015) proposaient les lignes directrices TOP (*Transparency and Openness Promotion*), qui invitent les revues à exiger plus de transparence. Nosek et al. (2018) décrivent ensuite une véritable « révolution de la préinscription », qui consiste à enregistrer ses hypothèses et son plan d'analyse avant de collecter les données.
+
+OSF occupe une place centrale dans ce mouvement. Foster et Deardorff (2017) le présentent comme une plateforme qui accompagne tout le cycle de la recherche et qui héberge aussi des serveurs de prépublications propres à certaines disciplines (PsyArXiv, SocArXiv, EdArXiv, etc.). Enfin, l'enquête de Christensen et al. (2019) auprès de chercheurs en économie, psychologie, science politique et sociologie montre que les pratiques de science ouverte progressent, mais à des rythmes inégaux selon les disciplines.
+
+## Hypothèses
+
+À partir de cette littérature, je formule deux hypothèses :
+
+- **H1 :** L'usage d'OSF comme outil de science ouverte a fortement augmenté depuis 2016, autant pour les prépublications que pour les préinscriptions.
+- **H2 :** Cette adoption n'est pas uniforme : elle est plus forte en psychologie, la discipline la plus touchée par la crise de la réplication, que dans les autres sciences sociales.
+
+<div class="outil">
+**Outils utilisés à cette étape**
+
+- **Google Scholar** : pour repérer les articles clés sur la science ouverte et OSF. J'ai utilisé des mots-clés comme « open science framework », « preregistration » et « replication crisis », puis la fonction « Cité par » pour trouver les textes les plus influents et les plus récents qui citent Nosek et al. (2015).
+- **OSF** : les recherches faites pour ma capsule m'ont donné une bonne connaissance de la plateforme et de sa documentation, ce qui m'a aidée à cerner ce qu'il est possible de mesurer.
+- **Sophia (Bibliothèque de l'Université Laval)** : j'ai d'abord utilisé Sophia, l'outil de recherche de la Bibliothèque, pour explorer la littérature sur la science ouverte. Cette exploration m'a surtout servi à mieux comprendre comment les chercheurs abordent le sujet, ce qui m'a aidée à formuler ma question et mes hypothèses. Sophia donne aussi accès à des ressources sur la méthodologie de la recherche, que j'ai consultées pour structurer ma démarche. Contrairement à Google Scholar, Sophia donne accès au texte intégral de nombreux articles payants grâce aux abonnements de l'Université, mais cet accès est réservé à la communauté universitaire.
+</div>
+
+# 2. Collecte de données
+
+<p class="etape">Étape 2</p>
+
+<div class="outil">
+**Outil utilisé : l'API publique d'OSF, interrogée avec R**
+
+Une API (*interface de programmation*) permet à un programme de demander des données directement à un site web, sans passer par son interface graphique. L'API d'OSF ([api.osf.io](https://api.osf.io/v2/)) est **ouverte, gratuite et ne demande aucun compte** pour les données publiques. J'ai trouvé ce choix cohérent : utiliser OSF pour étudier OSF.
+</div>
+
+**Comment j'ai procédé.** Le script [`code/collecte_osf.R`](code/collecte_osf.R) utilise les paquets `httr` (pour envoyer les requêtes) et `jsonlite` (pour lire les réponses). Pour chaque année de 2016 à 2025, il envoie une requête filtrée et récupère le **nombre total** de résultats que l'API renvoie :
+
+1. **Prépublications** sur quatre serveurs hébergés par OSF, chacun associé à une discipline : **PsyArXiv** (psychologie), **SocArXiv** (sciences sociales, dont la science politique), **EdArXiv** (éducation) et **OSF Preprints** (multidisciplinaire). Exemple de requête :
+   `https://api.osf.io/v2/preprints/?filter[provider]=psyarxiv&filter[date_created][gte]=2020-01-01&filter[date_created][lt]=2021-01-01`
+2. **Préinscriptions publiques** (*registrations*) déposées sur OSF chaque année. Le filtre par date d'enregistrement (`date_registered`) a été refusé par l'API (erreur 400); le script utilise alors automatiquement la date de création (`date_created`), ce qui donne une mesure équivalente à quelques jours près.
+
+Le script fait une pause d'une seconde entre chaque requête pour ne pas surcharger le serveur, puis enregistre les résultats dans le dossier [`data/`](data/). Comme le script est inclus dans le dépôt, n'importe qui peut relancer la collecte et vérifier mes chiffres.
+
+Voici un aperçu des données collectées (prépublications) :
+
+```{r apercu-donnees}
+head(prepub[order(prepub$nom, prepub$annee), c("annee", "nom", "discipline", "n")], 8)
+```
+
+# 3. Analyse et visualisation
+
+<p class="etape">Étape 3</p>
+
+<div class="outil">
+**Outil utilisé : R dans Positron, avec `ggplot2`**
+
+J'ai utilisé **R**, un langage libre et gratuit très répandu en sciences sociales, dans l'environnement **Positron**. Le script [`code/visualisation.R`](code/visualisation.R) calcule les indicateurs (totaux, parts, croissance) et produit les graphiques avec le paquet `ggplot2`. Ce document est rédigé en **R Markdown** : le texte, le code et les résultats sont réunis, et les chiffres cités ci-dessous sont calculés automatiquement à partir des données.
+</div>
+
+## Évolution des prépublications (H1 et H2)
+
+```{r graphique-1}
+g1
+```
+
+Entre `r min(prepub$annee)` et `r max(prepub$annee)`, les quatre serveurs ont reçu au total **`r fmt(sum(prepub$n))` prépublications**. PsyArXiv en compte à lui seul `r fmt(totaux$n[totaux$nom == "PsyArXiv"])`, soit **`r pct(totaux$part[totaux$nom == "PsyArXiv"])`** du total, environ **`r round(rapport_psy_soc, 1)` fois** plus que SocArXiv.
+
+```{r tableau-totaux}
+knitr::kable(
+  data.frame(Serveur = totaux$nom,
+             `Prépublications` = fmt(totaux$n),
+             `Part du total` = pct(totaux$part),
+             check.names = FALSE),
+  align = "lrr",
+  caption = paste0("Total des prépublications, ", min(prepub$annee), "–", max(prepub$annee))
+)
+```
+
+## Répartition entre les disciplines (H2)
+
+```{r graphique-2}
+g2
+```
+
+Ce graphique montre la **part** de chaque serveur dans le total de chaque année, ce qui permet de comparer les disciplines indépendamment de la croissance générale.
+
+Pour l'ensemble des quatre serveurs, le nombre annuel de prépublications est passé de **`r fmt(tot_debut)`** en 2017 à **`r fmt(tot_fin)`** en `r max(prepub$annee)`, soit une multiplication par **`r round(facteur_prepub, 1)`**.
+
+```{r preinscriptions, eval=a_preinsc, results="asis", echo=FALSE}
+cat("## Évolution des préinscriptions (H1)\n\n")
+```
+
+```{r graphique-3, eval=a_preinsc}
+g3
+```
+
+```{r preinscriptions-texte, eval=a_preinsc, results="asis", echo=FALSE}
+cat("Le nombre de préinscriptions publiques est passé de **", fmt(premiere), "** en ",
+    min(preinsc$annee), " à **", fmt(derniere), "** en ", max(preinsc$annee),
+    ", soit une multiplication par **", round(facteur_preinsc, 1), "**.", sep = "")
+```
+
+## Retour sur les hypothèses
+
+- **H1 (croissance)** : `r croissance <- if (a_preinsc) min(facteur_preinsc, facteur_prepub) else facteur_prepub; if (croissance > 1.5) "les données appuient cette hypothèse : l'usage d'OSF a nettement augmenté sur la période" else "les données n'appuient que partiellement cette hypothèse : la croissance est plus modeste que prévu"`. Le saut observé en 2020 coïncide avec la pandémie de COVID-19, durant laquelle la diffusion rapide des résultats par prépublication est devenue courante.
+- **H2 (inégalité entre disciplines)** : `r if (rapport_psy_soc > 1.5) "les données appuient cette hypothèse : la psychologie domine nettement, ce qui concorde avec le rôle de la crise de la réplication décrit dans la littérature" else "les données n'appuient pas clairement cette hypothèse : l'écart entre la psychologie et les autres sciences sociales est plus faible que prévu"`.
+
+**Autres observations.** Plusieurs mouvements ressortent des graphiques et mériteraient une analyse plus poussée. D'abord, le nombre de dépôts sur OSF Preprints, le serveur multidisciplinaire, chute fortement en 2024 alors que les autres serveurs restent stables; mes données ne permettent pas d'en expliquer la cause, qui pourrait être liée à un changement de politique de modération ou à l'apparition d'autres plateformes. Ensuite, PsyArXiv et SocArXiv connaissent une forte hausse en 2025. Enfin, EdArXiv, lancé en 2019, reste marginal, ce qui suggère que l'existence d'un serveur disciplinaire ne suffit pas à créer une culture de science ouverte.
+
+
+**Limites.** Ces chiffres mesurent l'*utilisation* d'OSF, pas la *qualité* de la science ouverte qui y est pratiquée. Une préinscription sur OSF n'est pas toujours une préinscription d'hypothèses au sens strict : certains chercheurs « figent » simplement une version de leur projet. De plus, SocArXiv regroupe plusieurs disciplines (sociologie, science politique, droit, etc.), et beaucoup de chercheurs en sciences sociales utilisent d'autres plateformes (SSRN, dépôts institutionnels) que cette analyse ne capte pas.
+
+# 4. Discussion : le choix des outils
+
+<p class="etape">Étape 4</p>
+
+Mes choix d'outils ont été guidés par une valeur centrale : **la cohérence avec la science ouverte elle-même**. Il m'aurait semblé contradictoire d'étudier la transparence en recherche avec des outils fermés ou payants. Je reprends ici les critères de sélection vus en classe.
+
+**Accessibilité.** Tous les outils utilisés sont gratuits : Google Scholar, l'API d'OSF, R, Positron, R Markdown et GitHub. N'importe quelle personne, y compris hors de l'université, peut donc refaire ce projet sans abonnement ni licence, ce qui n'aurait pas été le cas avec une base de données payante comme Factiva ou un logiciel comme SPSS.
+
+**Transparence et réplicabilité.** C'est le critère qui a le plus pesé. La collecte se fait avec un script plutôt qu'à la main, l'analyse est entièrement codée, et le tout est déposé sur GitHub. Quelqu'un qui voudrait vérifier mes résultats n'a qu'à relancer les deux scripts. Les chiffres pourraient légèrement changer, puisque de nouveaux dépôts s'ajoutent chaque jour, mais la démarche est entièrement documentée et datée.
+
+**Compatibilité entre les outils.** La chaîne d'outils s'emboîte naturellement : l'API d'OSF renvoie du JSON que R lit sans difficulté, R Markdown combine le code et le texte dans une page HTML, et cette page s'intègre directement à mon site hébergé sur GitHub Pages.
+
+**Communauté d'utilisateurs et popularité.** R est l'un des langages les plus utilisés en sciences sociales quantitatives. Sa vaste communauté m'a permis de trouver rapidement de l'aide et des exemples, notamment pour `ggplot2`. OSF est aussi soutenu par une communauté active, ce que mes propres données confirment.
+
+**Adaptabilité et flexibilité.** Les scripts peuvent facilement être modifiés pour ajouter un serveur (par exemple LawArXiv), changer la période étudiée ou mettre à jour l'analyse l'an prochain. Un outil comme Excel aurait été plus simple au départ, mais beaucoup moins flexible et moins transparent.
+
+**Limites de mes choix.** R demande un temps d'apprentissage plus long qu'un tableur, et une API peut changer sans préavis, ce qui pourrait briser le script de collecte. Google Scholar, de son côté, n'est pas un outil ouvert : son algorithme de classement n'est pas transparent.
+
+**Réflexion personnelle.** Ce projet m'a appris qu'en programmation comme en science, on obtient rarement le bon résultat du premier coup. Il faut faire plusieurs essais, ajuster sa méthode et parfois échouer avant de s'approcher de ce que l'on cherche. L'erreur 400 renvoyée par l'API d'OSF lors de la collecte des préinscriptions en est un bon exemple : plutôt que d'abandonner, il a fallu comprendre le problème et prévoir une autre façon d'obtenir les données. J'y vois un parallèle avec la démarche scientifique elle-même, qui progresse par essais et erreurs, et où documenter ses échecs aide les autres à ne pas les reproduire. C'est d'ailleurs l'un des principes de la science ouverte. Dans le même esprit de transparence, je précise que j'ai utilisé un outil d'intelligence artificielle (Claude) pour m'accompagner dans l'écriture du code et la structuration du projet, ce qui a rendu la démarche plus accessible pour une débutante. Cette expérience m'a toutefois convaincue qu'il faut une base solide dans l'utilisation des outils numériques pour garder un regard critique sur les résultats et orienter soi-même ses recherches, plutôt que de s'en remettre entièrement à la technologie.
+
+**Conclusion.** Pour répondre à la question de ma capsule, « OSF est-il un bon outil de science ouverte? », ce projet apporte un éclairage complémentaire : OSF est non seulement bien conçu, mais aussi **largement adopté**, quoique de façon inégale selon les disciplines. La science politique, mon domaine, semble encore en retard sur la psychologie, ce qui ouvre une piste de réflexion pour ma propre pratique de recherche.
+
+# Références
+
+Christensen, G., Wang, Z., Levy Paluck, E., Swanson, N., Birke, D., Miguel, E. et Littman, R. (2019). *Open Science Practices are on the Rise: The State of Social Science (3S) Survey*. MetaArXiv. https://doi.org/10.31222/osf.io/5rksu
+
+Foster, E. D. et Deardorff, A. (2017). Open Science Framework (OSF). *Journal of the Medical Library Association*, 105(2), 203-206. https://doi.org/10.5195/jmla.2017.88
+
+Nosek, B. A., Alter, G., Banks, G. C., Borsboom, D., Bowman, S. D., Breckler, S. J., ... Yarkoni, T. (2015). Promoting an open research culture. *Science*, 348(6242), 1422-1425. https://doi.org/10.1126/science.aab2374
+
+Nosek, B. A., Ebersole, C. R., DeHaven, A. C. et Mellor, D. T. (2018). The preregistration revolution. *Proceedings of the National Academy of Sciences*, 115(11), 2600-2606. https://doi.org/10.1073/pnas.1708274114
+
+Open Science Collaboration. (2015). Estimating the reproducibility of psychological science. *Science*, 349(6251), aac4716. https://doi.org/10.1126/science.aac4716
+
+UNESCO. (2021). *Recommandation de l'UNESCO sur une science ouverte*. UNESCO.
