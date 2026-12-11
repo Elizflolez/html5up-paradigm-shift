@@ -1,0 +1,124 @@
+% =============================================================
+%  CV d'Elizabeth Florez Murcia
+%  Compile avec pdfLaTeX (par défaut sur Overleaf)
+% =============================================================
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{charter}                       % Police sobre et lisible
+\usepackage[margin=1.8cm,top=1.6cm]{geometry}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{tabularx}
+\usepackage[hidelinks]{hyperref}
+
+% ---------- Couleurs ----------
+\definecolor{accent}{HTML}{1F4E79}         % Bleu foncé
+\definecolor{gris}{HTML}{5A5A5A}
+
+% ---------- Mise en page ----------
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\raggedright
+
+% Titres de section : petites majuscules + filet de couleur
+\titleformat{\section}
+  {\large\bfseries\scshape\color{accent}}
+  {}{0pt}{}[{\color{accent}\titlerule[0.8pt]}]
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+
+% Listes à puces compactes
+\setlist[itemize]{leftmargin=1.2em, itemsep=1pt, topsep=3pt, label={\color{accent}\textbullet}}
+
+% ---------- Commandes personnalisées ----------
+% \entree{Titre}{Dates}{Organisation}{Lieu}
+\newcommand{\entree}[4]{%
+  \begin{tabularx}{\textwidth}{@{}X r@{}}
+    \textbf{#1} & \textcolor{gris}{#2} \\
+    \textit{#3} & \textcolor{gris}{\small #4} \\
+  \end{tabularx}\par\vspace{2pt}}
+
+\begin{document}
+
+% =============================================================
+%  EN-TÊTE
+% =============================================================
+\begin{center}
+  {\Huge\bfseries\color{accent} Elizabeth Florez Murcia}\\[5pt]
+  {\large Étudiante à la maîtrise en relations internationales -- Sécurité internationale}\\[6pt]
+  \textcolor{gris}{%
+    Québec, QC \enspace|\enspace
+    \href{mailto:elizabeth.florez.1@ulaval.ca}{elizabeth.florez.1@ulaval.ca} \enspace|\enspace
+    \href{https://www.linkedin.com/in/elizabeth-florez-853276442/}{LinkedIn}}
+\end{center}
+
+% =============================================================
+\section{Éducation}
+% =============================================================
+\entree{Maîtrise en relations internationales -- Sécurité internationale}{En cours}
+       {Université Laval, École supérieure d'études internationales (ESEI)}{Québec, QC}
+
+\entree{Baccalauréat intégré en études internationales et langues modernes}{}
+       {Université Laval}{Québec, QC}
+
+\entree{DEC -- Sciences de la nature / Sciences humaines, monde et société}{}
+       {Cégep de Victoriaville}{Victoriaville, QC}
+
+\entree{DES -- Programme d'études internationales (PEI)}{}
+       {École secondaire le Tandem / Polyvalente le Boisé}{Victoriaville, QC}
+
+% =============================================================
+\section{Expériences professionnelles}
+% =============================================================
+\entree{Agente de développement international}{2026 -- 2027}
+       {Missions commerciales de l'Université Laval (MCUL)}{Québec, QC}
+
+\entree{Agente administrative}{2023 -- 2026}
+       {GMF-U Laurier}{Québec, QC}
+\begin{itemize}
+  \item Organiser les horaires des médecins et résidents; collaborer entre équipes, même en urgence.
+  \item Former et intégrer les nouveaux employés (procédures, outils de travail, normes organisationnelles).
+  \item Soutenir divers postes (accueil, sentinelle) et remplacer la responsable administrative à l'été 2024.
+  \item Participer activement à des projets de réorganisation et d'amélioration continue des services.
+\end{itemize}
+
+\entree{Tutrice en français}{2022}
+       {Tandem, Cégep de Sainte-Foy}{Québec, QC}
+\begin{itemize}
+  \item Aider en français des étudiants de tous niveaux, à l'écoute de leurs besoins.
+\end{itemize}
+
+\entree{Téléphoniste}{2022}
+       {CHU de Québec -- Hôpital Saint-François d'Assise}{Québec, QC}
+\begin{itemize}
+  \item Recevoir et rediriger les appels (médecins, patients, personnel) des cinq hôpitaux du regroupement.
+\end{itemize}
+
+\entree{Agente administrative -- Direction des ressources humaines}{2021}
+       {CIUSSS MCQ -- Hôtel-Dieu d'Arthabaska}{Victoriaville, QC}
+\begin{itemize}
+  \item Traiter les embauches, réembauches et départs à la retraite du secteur Arthabaska-Érable.
+  \item Rédiger des contrats, gérer les dossiers d'employés et répondre aux requêtes des gestionnaires.
+\end{itemize}
+
+% =============================================================
+\begin{minipage}[t]{0.53\textwidth}
+\section{Implications et bénévolat}
+\begin{tabularx}{\linewidth}{@{}X r@{}}
+  \textbf{CA d'Alter Justice} (administratrice) & \textcolor{gris}{2023 -- 2026} \\
+  \textbf{Jardin communautaire} (JCBUL) & \textcolor{gris}{2023 -- 2026} \\
+  \textbf{Forum Paix, Sécurité \& Prospérité} & \textcolor{gris}{2026} \\
+  \textbf{Association étudiante} (Cégep) & \textcolor{gris}{2015 -- 2017} \\
+\end{tabularx}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.43\textwidth}
+\raggedright
+\section{Compétences}
+\textbf{Langues :} français, espagnol, anglais, portugais\\[2pt]
+\textbf{Numérique :} R et Positron, R Markdown, LaTeX, GitHub, HTML, OSF\\[2pt]
+\textbf{Qualités :} rigoureuse, ouverte, persévérante, autonome, organisée
+\end{minipage}
+
+\end{document}
